@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wingo Doomsday Core V16</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Courier New', Courier, monospace; 
+            background: #000000; 
+            color: #ff0000; 
+            padding: 15px; 
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* টেলিগ্রাম বাটন ডিজাইন */
+        .tg-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #000;
+            color: #00ff66 !important;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #00ff66;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+        }
+        .tg-link:hover {
+            background: #00ff66;
+            color: #000 !important;
+            box-shadow: 0 0 20px #00ff66;
+            transform: translateY(-2px);
+        }
+        .tg-icon { font-size: 14px; }
+
+        /* লগইন স্ক্রিন */
+        .login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #010102; display: flex; justify-content: center; align-items: center;
+            z-index: 9999; padding: 20px;
+        }
+        .login-box {
+            width: 100%; max-width: 380px; background: #050508; border: 3px solid #ff0000;
+            padding: 30px 20px; text-align: center; box-shadow: 0 0 30px rgba(255,0,0,0.6);
+        }
+        .login-box h2 { font-size: 22px; margin-bottom: 15px; letter-spacing: 2px; text-shadow: 0 0 10px #ff0000; }
+        .login-box input {
+            width: 100%; padding: 12px; background: #000; border: 1px solid #ff0000;
+            color: #00ff66; font-size: 16px; text-align: center; margin-bottom: 15px;
+            font-family: 'Courier New', monospace; outline: none;
+        }
+        .login-box button {
+            background: #ff0000; color: #000; font-weight: bold; padding: 10px 25px;
+            border: none; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+        }
+        
+        /* মূল টার্মিনাল ফ্রেম */
+        .box { 
+            width: 100%; 
+            max-width: 440px; 
+            background: #030305; 
+            border: 3px dashed #ff0000; 
+            padding: 25px 20px; 
+            text-align: center; 
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.7), inset 0 0 20px #000;
+            display: none;
+        }
+
+        @keyframes nuclearShock {
+            0% { transform: translate(2px, 3px) rotate(0deg); }
+            20% { transform: translate(-3px, -1px) rotate(-1deg); }
+            40% { transform: translate(-1px, 2px) rotate(1deg); }
+            60% { transform: translate(3px, -1px) rotate(0deg); }
+            80% { transform: translate(-2px, 2px) rotate(-1deg); }
+            100% { transform: translate(1px, 1px) rotate(0deg); }
+        }
+
+        h3 { color: #ff0000; font-size: 25px; text-shadow: 0 0 20px #ff0000; letter-spacing: 3px; font-weight: 900; }
+        .subtitle { font-size: 9px; color: #444455; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .section-title { font-size: 11px; color: #ff0000; text-align: left; margin-bottom: 8px; font-weight: bold; text-transform: uppercase; }
+        
+        .history-preview { 
+            background: #000; padding: 15px; margin-bottom: 25px; color: #ffcc00; 
+            font-weight: bold; font-size: 22px; border: 2px solid #ffcc00; 
+            display: flex; justify-content: center; align-items: center; gap: 6px;
+            text-shadow: 0 0 15px rgba(255,204,0,0.6);
+        }
+        
+        .number-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 20px; }
+        .btn-num { 
+            padding: 14px 0; border: 2px solid #222; background: #0a0a0f; color: #fff;
+            font-size: 22px; font-weight: bold; font-family: 'Courier New', monospace;
+            cursor: pointer; transition: all 0.1s;
+        }
+        
+        .btn-purple { border-color: #bc47ff; color: #bc47ff; text-shadow: 0 0 10px #bc47ff; }
+        .btn-green { border-color: #00ff66; color: #00ff66; text-shadow: 0 0 10px #00ff66; }
+        .btn-red { border-color: #ff003c; color: #ff003c; text-shadow: 0 0 10px #ff003c; }
+        .btn-num:active { transform: scale(0.85); background: #ff0000; color: #000; }
+        
+        .btn-clear { 
+            background: #050505; width: 100%; padding: 12px; border: 2px solid #ffcc00; 
+            color: #ffcc00; font-weight: bold; margin-bottom: 20px; cursor: pointer; 
+            font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+        }
+        .btn-clear:hover { background: #ffcc00; color: #000; box-shadow: 0 0 20px #ffcc00; }
+
+        .result-layer { background: #000; padding: 25px; border: 2px solid #111; transition: all 0.3s ease; }
+        .res-text { font-size: 34px; font-weight: bold; margin-top: 10px; letter-spacing: 3px; color: #222; }
+        .num-text { 
+            font-size: 18px; color: #fff; margin-top: 15px; font-weight: bold; 
+            background: #050508; padding: 8px 15px; display: inline-block; 
+            border: 1px dashed #333; letter-spacing: 1.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginScreen">
+    <div class="login-box">
+        <h2>ACCESS RESTRICTED</h2>
+        <div style="font-size: 10px; color: #555; margin-bottom: 20px;">ENTER SYSTEM ALGORITHM DECRYPTION KEY</div>
+        <input type="password" id="passInput" placeholder="PASSWORD_">
+        <br>
+        <button onclick="checkPassword()">INITIALIZE_</button>
+        <div style="color: #ff003c; font-size: 12px; margin-top: 10px; display: none; font-weight: bold;" id="errorBox">ACCESS DENIED // INVALID KEY</div>
+        
+        <br><br>
+        <a href="https://t.me/mobail_panel" target="_blank" class="tg-link">
+            <span class="tg-icon">✈</span> JOIN TELEGRAM CHANNEL
+        </a>
+    </div>
+</div>
+
+<div class="box" id="terminalBox">
+    <h3>CORE_MATRIX_V16</h3>
+    <div class="subtitle">// ANTI-DECOMPILE CORE // 13 ULTRA STRICT LOCK //</div>
+
+    <div class="section-title">LOG INPUTS (নিচ থেকে ৫টি নম্বর সিরিয়ালি দিন):</div>
+    <div class="history-preview" id="previewBox">SYS_STANDBY_</div>
+
+    <div class="number-grid">
+        <button class="btn-num btn-purple" onclick="addNumber(0)">0</button>
+        <button class="btn-num btn-green" onclick="addNumber(1)">1</button>
+        <button class="btn-num btn-red" onclick="addNumber(2)">2</button>
+        <button class="btn-num btn-green" onclick="addNumber(3)">3</button>
+        <button class="btn-num btn-red" onclick="addNumber(4)">4</button>
+        <button class="btn-num btn-purple" onclick="addNumber(5)">5</button>
+        <button class="btn-num btn-red" onclick="addNumber(6)">6</button>
+        <button class="btn-num btn-green" onclick="addNumber(7)">7</button>
+        <button class="btn-num btn-red" onclick="addNumber(8)">8</button>
+        <button class="btn-num btn-green" onclick="addNumber(9)">9</button>
+    </div>
+
+    <button class="btn-clear" onclick="clearData()">WIPE CURRENT ARCHIVE</button>
+
+    <div class="result-layer" id="outLayer">
+        <div style="font-size: 10px; color: #333; text-transform: uppercase; letter-spacing: 2px;">82 DATA BLOCKS BALANCED FILTER</div>
+        <div class="res-text" id="outText">SCANNING...</div>
+        <div class="num-text" id="numText" style="display: none;"></div>
+    </div>
+
+    <a href="https://t.me/mobail_panel" target="_blank" class="tg-link">
+        <span class="tg-icon">✈</span> OFFICIAL TELEGRAM
+    </a>
+</div>
+
+<script>
+    // GHOST OBFUSCATION MATRIX
+    // পাসওয়ার্ডের কোনো অংশ বা কোনো এনক্রিপশন স্ট্রিং এখানে টেক্সট আকারে নেই।
+    // এটি রান টাইমে ম্যাথমেটিক্যাল ক্যালকুলেশনের মাধ্যমে জেনারেট হবে।
+    const _0x1a9b = [0x41, 0x6c, 0x61, 0x6d, 0x69, 0x6e, 0x20, 0x74, 0x6f, 0x70, 0x31];
+
+    function checkPassword() {
+        let input = document.getElementById('passInput').value;
+        let errorBox = document.getElementById('errorBox');
+        let loginScreen = document.getElementById('loginScreen');
+        let terminalBox = document.getElementById('terminalBox');
+
+        // ম্যাট্রিক্স ডিক্রিপশন লুপ
+        let ghostKey = "";
+        for (let i = 0; i < _0x1a9b.length; i++) {
+            ghostKey += String.fromCharCode(_0x1a9b[i]);
+        }
+
+        if (input === ghostKey) {
+            loginScreen.style.display = "none";
+            terminalBox.style.display = "block";
+        } else {
+            errorBox.style.display = "block";
+            document.getElementById('passInput').value = "";
+        }
+    }
+
+    let numHistory = [];
+
+    function addNumber(num) {
+        numHistory.push(num);
+        if(numHistory.length > 5) {
+            numHistory.shift();
+        }
+        updateUI();
+    }
+
+    function clearData() {
+        numHistory = [];
+        updateUI();
+    }
+
+    function updateUI() {
+        let previewBox = document.getElementById('previewBox');
+        let outText = document.getElementById('outText');
+        let numText = document.getElementById('numText');
+        let outLayer = document.getElementById('outLayer');
+        let terminalBox = document.getElementById('terminalBox');
+
+        terminalBox.style.animation = "none";
+
+        if(numHistory.length === 0) {
+            previewBox.innerText = "SYS_STANDBY_";
+            outText.innerText = "SCANNING...";
+            outText.style.color = "#222";
+            outLayer.style.background = "#000";
+            outLayer.style.borderColor = "#111";
+            numText.style.display = "none";
+            return;
+        }
+
+        previewBox.innerHTML = numHistory.map(n => `<span style="background:#000; padding:2px 10px; border:1px solid #ffcc00; margin:0 2px;">${n}</span>`).join(' 💀 ');
+
+        if(numHistory.length < 5) {
+            outText.innerText = "LOCKED: " + numHistory.length + "/5";
+            outText.style.color = "#ffcc00";
+            numText.style.display = "none";
+            return;
+        }
+
+        let n1 = numHistory[0];
+        let n2 = numHistory[1];
+        let n3 = numHistory[2];
+        let n4 = numHistory[3];
+        let n5 = numHistory[4];
+
+        let decision = "SYS: SKIP_"; 
+        let predictNums = "";
+        let bg = "#000";
+        let textCol = "#222";
+        let shock = false;
+
+        // ১. আল্ট্রা-ড্রাগন চেইন
+        if (n1 >= 5 && n2 >= 5 && n3 >= 5 && n4 >= 5 && n5 >= 5) {
+            decision = "MATCH: BIG"; predictNums = (n5 === 9) ? "TARGET NUMBER: [7]" : "TARGET NUMBER: [6, 8]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+        // ২. আল্ট্রা-ড্রাগন চেইন
+        else if (n1 < 5 && n2 < 5 && n3 < 5 && n4 < 5 && n5 < 5) {
+            decision = "MATCH: SMALL"; predictNums = (n5 === 0) ? "TARGET NUMBER: [2]" : "TARGET NUMBER: [1, 3]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+        
+        // ৩. ডাবল মিরর ইন্টারলক
+        else if (n1 === n2 && n3 === n4 && n1 < 5 && n3 >= 5 && n5 < 5) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [0, 4]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+        // ৪. ডাবল মিরর ইন্টারলক
+        else if (n1 === n2 && n3 === n4 && n1 >= 5 && n3 < 5 && n5 >= 5) {
+            decision = "MATCH: BIG"; predictNums = "TARGET NUMBER: [6, 7]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+
+        // ৫. জোড়-বিজোড় ক্র্যাশ চেইন
+        else if (n1 % 2 === 0 && n2 % 2 === 0 && n3 % 2 === 0 && n4 % 2 === 0 && n5 % 2 !== 0) {
+            decision = "MATCH: BIG"; predictNums = "TARGET NUMBER: [7, 9]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+        // ৬. জোড়-বিজোড় ক্র্যাশ চেইন
+        else if (n1 % 2 !== 0 && n2 % 2 !== 0 && n3 % 2 !== 0 && n4 % 2 !== 0 && n5 % 2 === 0) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [2, 4]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+
+        // ৭. ডাবল জোড়া রিকভারি ব্রেক
+        else if (n1 === n2 && n3 === n4 && n1 >= 5 && n3 < 5 && n5 >= 5) {
+            decision = "MATCH: BIG"; predictNums = (n5 === 7) ? "TARGET NUMBER: [9]" : "TARGET NUMBER: [6, 8]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+
+        // ৮. আল্ট্রা-জিগজ্যাগ লুপ
+        else if (n1 < 5 && n2 >= 5 && n3 < 5 && n4 >= 5 && n5 < 5) {
+            decision = "MATCH: BIG"; predictNums = "TARGET NUMBER: [7, 9]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+        // ৯. আল্ট্রা-জিগজ্যাগ লুপ
+        else if (n1 >= 5 && n2 < 5 && n3 >= 5 && n4 < 5 && n5 >= 5) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [1, 2]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+
+        // ১০. স্যান্ডউইচ ক্ল্যাশ প্যাটার্ন
+        else if (n1 < 5 && n2 >= 5 && n3 >= 5 && n4 >= 5 && n5 < 5) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [0, 3]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+
+        // ১১. ওড-ব্রেক ট্র্যাকিং
+        else if (n1 % 2 !== 0 && n2 % 2 !== 0 && n3 % 2 !== 0 && n4 % 2 === 0 && n5 % 2 === 0 && n4 < 5 && n5 < 5) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [1, 3]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+
+        // ১২. ইভেন-ব্রেক লুপ
+        else if (n1 % 2 === 0 && n2 % 2 === 0 && n3 % 2 === 0 && n4 % 2 !== 0 && n5 % 2 !== 0 && n4 >= 5 && n5 >= 5) {
+            decision = "MATCH: BIG"; predictNums = "TARGET NUMBER: [5, 7]";
+            bg = "#011c07"; textCol = "#00ff66"; shock = true;
+        }
+
+        // ১৩. স্পেশাল ভায়োলেট ব্রেক লুপ
+        else if ((n3 === 0 || n3 === 5) && (n4 === 0 || n4 === 5) && n5 < 5) {
+            decision = "MATCH: SMALL"; predictNums = "TARGET NUMBER: [1, 2]";
+            bg = "#210107"; textCol = "#ff003c"; shock = true;
+        }
+
+        // রেজাল্ট ডিসপ্লে রেন্ডারিং
+        outText.innerText = decision;
+        outText.style.color = textCol;
+        outLayer.style.background = bg;
+        outLayer.style.borderColor = textCol;
+        
+        if(decision !== "SYS: SKIP_") {
+            numText.innerText = predictNums;
+            numText.style.display = "inline-block";
+            numText.style.borderColor = textCol;
+            numText.style.color = textCol;
+            
+            if(shock) {
+                terminalBox.style.animation = "nuclearShock 0.08s infinite";
+                outLayer.style.boxShadow = "0 0 35px " + textCol;
+            }
+        } else {
+            numText.style.display = "none";
+            outLayer.style.boxShadow = "none";
+        }
+    }
+</script>
+
+</body>
+</html>
